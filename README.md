@@ -410,6 +410,25 @@ In short, the important steps are the following:
 
 And now, you're all set! No need to adjust any other password!
 
+## Publishing releases
+
+The [publish workflow](.github/workflows/publish.yml) uses [NuGet Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing), not a long-lived API key.
+
+Maintainer setup:
+
+1. On nuget.org, open **Trusted Publishing** and add a GitHub policy with:
+   * **Repository Owner:** `Ellerbach`
+   * **Repository:** `LegoDimensions`
+   * **Workflow File:** `publish.yml` (file name only)
+   * **Environment:** leave empty; the publishing job does not use a GitHub environment.
+   * **Policy owner:** the NuGet user or organization that owns the `LegoDimensions` package.
+   * **Scopes:** allow publishing new versions of existing packages, restricted to the exact package ID `LegoDimensions`.
+2. In GitHub, go to **Settings > Secrets and variables > Actions** and add a repository secret named `NUGET_USER`. Set it to the nuget.org username (profile name, not email) that has publishing access to the package and policy owner.
+3. Merge a PR labeled `publish` into `main` to run the existing release process. The workflow requests a short-lived API key immediately before pushing the package.
+4. After the first successful OIDC publish, revoke the old API key on nuget.org and remove the obsolete GitHub secret `NUGET_TOOLS`.
+
+If NuGet marks the policy as pending activation, publish within its seven-day activation window or reactivate the policy before publishing. If a GitHub environment is added later, update the NuGet policy's environment to match.
+
 ## Sources of inspiration and code
 
 * [LD-ToyPad-Emulator](https://github.com/Berny23/LD-ToyPad-Emulator)
