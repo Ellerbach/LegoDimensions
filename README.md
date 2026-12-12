@@ -423,7 +423,7 @@ Maintainer setup:
    * **Environment:** leave empty; the publishing job does not use a GitHub environment.
    * **Policy owner:** the NuGet user or organization that owns the `LegoDimensions` package.
    * **Scopes:** allow publishing new versions of existing packages, restricted to the exact package ID `LegoDimensions`.
-2. In GitHub, go to **Settings > Secrets and variables > Actions** and add a repository secret named `NUGET_USER`. Set it to the nuget.org username (profile name, not email) that has publishing access to the package and policy owner.
+2. In GitHub, go to **Settings > Secrets and variables > Actions** and add a repository secret named `NUGET_USER`. Set it to the nuget.org username (profile name, not email) of the NuGet profile used in step 1 to create the trusted-publishing policy.
 3. Merge a PR labeled `publish` into `main` to run the existing release process. The workflow requests a short-lived API key immediately before pushing the package.
 4. After the first successful OIDC publish, revoke the old API key on nuget.org and remove the obsolete GitHub secret `NUGET_TOOLS`.
 
