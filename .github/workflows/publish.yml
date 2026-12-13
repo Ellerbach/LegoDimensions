@@ -33,6 +33,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+      id-token: write
     if: needs.before_publish.outputs.pr-labels == 'true'
     needs: before_publish
     outputs:
@@ -114,11 +115,19 @@ jobs:
         dotnet publish ./LegoDimensionsRunner -r linux-arm -c Release --output ./artifacts --self-contained true -p:PublishSingleFile=true
         dotnet publish ./LegoDimensionsRunner -r win-x64 -c Release --output ./artifacts --self-contained true -p:PublishSingleFile=true
 
+    - name: NuGet login
+      uses: NuGet/login@v1
+      id: nuget-login
+      with:
+        user: ${{ secrets.NUGET_USER }}
+
     # Publish all NuGet packages to NuGet.org
     # Use --skip-duplicate to prevent errors if a package with the same version already exists.
     # If you retry a failed workflow, already published packages will be skipped without error.
     - name: Publish separate tools to NuGet
       shell: bash
+      env:
+        NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
       run: |
         pkg="$(find ./artifacts -maxdepth 1 -type f -name 'LegoDimensions*.nupkg' | sort | tail -n 1)"
         if [ -z "$pkg" ]; then
@@ -126,7 +135,7 @@ jobs:
           exit 1
         fi
         echo "Pushing $pkg"
-        dotnet nuget push "$pkg" --api-key "${{ secrets.NUGET_TOOLS }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        dotnet nuget push "$pkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
     # Create the CHANGELOG for this release
     # We'll compile it from last the version
     # to the current commit
